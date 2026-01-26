@@ -1,0 +1,21 @@
+# TariffSense Pro - Production Dependencies
+# Pinned versions for reproducible builds
+
+# Web Framework
+streamlit==1.31.0
+
+# HTTP Client
+requests==2.31.0
+
+# Data Processing
+pandas==2.2.0
+numpy==1.26.3
+
+# Visualization
+plotly==5.18.0
+
+# NLP
+nltk==3.8.1
+
+# Type hints and validation
+typing-extensions==4.9.0
