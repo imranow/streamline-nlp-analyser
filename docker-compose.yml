@@ -1,0 +1,92 @@
+# TariffSense Pro - Docker Compose Configuration
+# Supports development and production environments
+
+version: '3.8'
+
+services:
+  # ==========================================================================
+  # Main Application Service
+  # ==========================================================================
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: production
+    container_name: tariffsense-app
+    ports:
+      - "${APP_PORT:-8501}:8501"
+    environment:
+      - API_URL=${API_URL}
+      - API_KEY=${API_KEY}
+      - API_TIMEOUT=${API_TIMEOUT:-30}
+      - API_MAX_RETRIES=${API_MAX_RETRIES:-3}
+      - ENVIRONMENT=${ENVIRONMENT:-production}
+      - LOG_LEVEL=${LOG_LEVEL:-INFO}
+      - DEBUG=${DEBUG:-false}
+    env_file:
+      - .env
+    volumes:
+      - app-logs:/app/logs
+      - app-data:/app/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8501/_stcore/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    networks:
+      - tariffsense-network
+    deploy:
+      resources:
+        limits:
+          cpus: '2'
+          memory: 2G
+        reservations:
+          cpus: '0.5'
+          memory: 512M
+
+  # ==========================================================================
+  # Development Service (optional)
+  # ==========================================================================
+  app-dev:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    container_name: tariffsense-dev
+    ports:
+      - "${DEV_PORT:-8502}:8501"
+    environment:
+      - API_URL=${API_URL}
+      - API_KEY=${API_KEY}
+      - ENVIRONMENT=development
+      - LOG_LEVEL=DEBUG
+      - DEBUG=true
+    env_file:
+      - .env
+    volumes:
+      - ./src:/app/src:ro
+      - ./tests:/app/tests:ro
+      - dev-logs:/app/logs
+    profiles:
+      - development
+    networks:
+      - tariffsense-network
+
+# =============================================================================
+# Networks
+# =============================================================================
+networks:
+  tariffsense-network:
+    driver: bridge
+
+# =============================================================================
+# Volumes
+# =============================================================================
+volumes:
+  app-logs:
+    driver: local
+  app-data:
+    driver: local
+  dev-logs:
+    driver: local
